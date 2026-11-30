@@ -1,3 +1,4 @@
+require('dotenv').config();
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
@@ -59,7 +60,8 @@ function tokenFor(user) {
 function setAuthCookie(res, token) {
   res.cookie('session', token, {
     httpOnly: true,
-    secure: process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production',
+    // Set COOKIE_SECURE=true only when served over HTTPS. Docker's local HTTP setup must allow the cookie.
+    secure: process.env.COOKIE_SECURE === 'true',
     sameSite: 'lax',
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: '/'
@@ -128,7 +130,7 @@ app.post('/api/auth/login', authLimiter, async (req, res, next) => {
 });
 
 app.post('/api/auth/logout', (_req, res) => {
-  res.clearCookie('session', { httpOnly: true, secure: process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/' });
+  res.clearCookie('session', { httpOnly: true, secure: process.env.COOKIE_SECURE === 'true', sameSite: 'lax', path: '/' });
   res.json({ ok: true });
 });
 app.get('/api/auth/me', requireAuth, async (req, res, next) => {
