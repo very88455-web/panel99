@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101a2b" />
+  <title>پیام‌رسان | پنل ۹۹</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <section id="authView" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand-mark">پ</div>
+      <p class="eyebrow">PANEL 99 • MESSENGER</p>
+      <h1 id="authTitle">خوش برگشتی</h1>
+      <p class="auth-subtitle">گفت‌وگوهای خودت را ساده و سریع ادامه بده.</p>
+      <form id="authForm">
+        <label id="displayNameWrap" class="field hidden">نام نمایشی<input id="displayName" maxlength="50" autocomplete="name" placeholder="مثلاً علی احمدی" /></label>
+        <label class="field">نام کاربری<input id="username" required minlength="3" maxlength="24" autocomplete="username" placeholder="مثلاً ali_99" /></label>
+        <label class="field">رمز عبور<input id="password" required minlength="8" type="password" autocomplete="current-password" placeholder="حداقل ۸ نویسه" /></label>
+        <button id="authSubmit" class="button primary wide" type="submit">ورود به حساب</button>
+      </form>
+      <p id="authError" class="error-text" aria-live="polite"></p>
+      <button id="authToggle" class="text-button" type="button">حساب نداری؟ ثبت‌نام کن</button>
+      <p class="auth-note">پیام‌ها روی سرور این برنامه ذخیره می‌شوند. برای ارتباط واقعی، هر دو نفر باید حساب بسازند.</p>
+    </div>
+  </section>
+
+  <main id="appView" class="messenger hidden">
+    <aside class="sidebar">
+      <header class="side-header">
+        <div class="brand-inline"><div class="mini-mark">پ</div><div><strong>گپ‌وگفت</strong><small>پیام‌رسان پنل ۹۹</small></div></div>
+        <button id="newChat" class="icon-button" title="گفت‌وگوی جدید" aria-label="گفت‌وگوی جدید">＋</button>
+      </header>
+      <div class="current-user"><div id="myAvatar" class="avatar">؟</div><div class="user-meta"><strong id="myName">کاربر</strong><span>@<span id="myUsername"></span></span></div><button id="logout" class="logout" title="خروج">↪</button></div>
+      <div class="search-box"><span>⌕</span><input id="searchChats" placeholder="جست‌وجوی گفتگو" /></div>
+      <div class="list-heading"><span>گفتگوها</span><button id="newGroup" class="subtle-button">＋ گروه</button></div>
+      <div id="chatList" class="chat-list"></div>
+      <div class="sidebar-footer"><span class="online-dot"></span> اتصال امن • پیام‌رسان آنلاین</div>
+    </aside>
+
+    <section id="emptyState" class="empty-state">
+      <div class="empty-art"><span>✦</span><div>✉</div></div>
+      <h2>گفت‌وگوی تازه‌ای شروع کن</h2><p>یک مخاطب انتخاب کن یا برای دوستانت گروه بساز.</p>
+      <button id="emptyNewChat" class="button primary">＋ گفت‌وگوی جدید</button>
+    </section>
+
+    <section id="chatView" class="chat-view hidden">
+      <header class="chat-header">
+        <button id="backToList" class="icon-button back-button" aria-label="بازگشت">‹</button>
+        <div id="chatAvatar" class="avatar chat-avatar">گ</div>
+        <div class="chat-heading"><strong id="chatTitle">گفتگو</strong><span id="chatSubtitle">در حال اتصال…</span></div>
+        <button id="refreshChats" class="icon-button" title="به‌روزرسانی گفتگوها">↻</button>
+      </header>
+      <div id="messages" class="messages"><div id="messageList" class="message-list"></div></div>
+      <form id="composer" class="composer">
+        <label class="attach-button" title="ارسال فایل">＋<input id="fileInput" type="file" accept="image/jpeg,image/png,image/gif,image/webp,application/pdf,text/plain" hidden /></label>
+        <input id="messageInput" autocomplete="off" maxlength="4000" placeholder="پیامت را بنویس…" />
+        <button id="sendButton" class="send-button" type="submit" aria-label="ارسال پیام">➤</button>
+      </form>
+      <div class="file-hint">ارسال عکس، PDF یا فایل متنی • حداکثر ۱۰ مگابایت</div>
+    </section>
+  </main>
+
+  <dialog id="newChatDialog" class="dialog">
+    <form method="dialog" class="dialog-top"><div><p class="eyebrow">شروع ارتباط</p><h2>گفت‌وگوی جدید</h2></div><button class="icon-button" value="cancel" aria-label="بستن">×</button></form>
+    <label class="field">نام کاربری مخاطب<input id="contactUsername" placeholder="مثلاً sara_22" autocomplete="off" /></label>
+    <div id="userResults" class="user-results"></div>
+    <button id="startDirect" class="button primary wide" type="button">شروع گفتگو</button>
+    <p id="dialogError" class="error-text"></p>
+  </dialog>
+
+  <dialog id="groupDialog" class="dialog">
+    <form method="dialog" class="dialog-top"><div><p class="eyebrow">با هم بیشتر</p><h2>ساخت گروه</h2></div><button class="icon-button" value="cancel" aria-label="بستن">×</button></form>
+    <label class="field">نام گروه<input id="groupTitle" maxlength="80" placeholder="مثلاً تیم دوستان" /></label>
+    <label class="field">نام کاربری اعضا <small>(با ویرگول جدا کن)</small><input id="groupUsers" placeholder="sara_22, reza_1" /></label>
+    <button id="createGroup" class="button primary wide" type="button">ساخت گروه</button>
+    <p id="groupError" class="error-text"></p>
+  </dialog>
+</body>
+</html>
